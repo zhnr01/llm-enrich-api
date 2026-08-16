@@ -1,0 +1,4 @@
+{
+  "description": "This body has no title, and price_gbp is a string with a currency symbol in it. Both problems must be reported by name, with a 400, before any model call is made.",
+  "price_gbp": "£52.22"
+}

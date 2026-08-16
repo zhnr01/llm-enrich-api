@@ -50,20 +50,32 @@ from app.config import get_settings
 NON_RETRYABLE_STATUS = {400, 401, 403, 404, 422}
 
 
-class LLMTimeout(RuntimeError):
+class LLMError(RuntimeError):
+    """
+    Base for every provider failure, carrying how many attempts it took.
+
+    `attempts` exists so "was this retried?" is a machine-checkable fact rather
+    than something you infer from a stopwatch. I added it after writing the
+    bad-key checkpoint by hand and finding I could only prove "no retries" by
+    timing the command - which is exactly the kind of evidence that rots.
+    """
+
+    def __init__(self, message: str, status_code: int | None = None, attempts: int = 1) -> None:
+        super().__init__(message)
+        self.status_code = status_code
+        self.attempts = attempts
+
+
+class LLMTimeout(LLMError):
     """The model did not answer inside our timeout. Becomes a 504."""
 
 
-class LLMRateLimited(RuntimeError):
+class LLMRateLimited(LLMError):
     """The provider's rate limit survived our retries. Becomes a 429."""
 
 
-class LLMUnavailable(RuntimeError):
+class LLMUnavailable(LLMError):
     """Any other provider failure - bad key, outage, refused connection. 502/503."""
-
-    def __init__(self, message: str, status_code: int | None = None) -> None:
-        super().__init__(message)
-        self.status_code = status_code
 
 
 @dataclass
@@ -198,17 +210,22 @@ class LLMClient:
         """Translate a provider failure into one of our three honest errors."""
         if plan.reason.startswith("timeout"):
             raise LLMTimeout(
-                f"The model did not answer within the timeout (after {attempts} attempt(s))."
+                f"The model did not answer within the timeout (after {attempts} attempt(s)).",
+                None,
+                attempts,
             ) from exc
         if plan.status_code == 429:
             raise LLMRateLimited(
-                f"The provider rate-limited this request (after {attempts} attempt(s))."
+                f"The provider rate-limited this request (after {attempts} attempt(s)).",
+                429,
+                attempts,
             ) from exc
         if plan.status_code in (401, 403):
             raise LLMUnavailable(
                 "The provider rejected our credentials (HTTP "
                 f"{plan.status_code}). Not retried - a bad key stays bad.",
                 plan.status_code,
+                attempts,
             ) from exc
         if plan.status_code == 404:
             raise LLMUnavailable(

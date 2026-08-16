@@ -9,8 +9,13 @@ venv/
 .pytest_cache/
 .mypy_cache/
 
-# Runtime logs (structure is committed via .gitkeep, contents are not)
-logs/*.jsonl
+# Runtime logs. The directory is committed via .gitkeep so a fresh clone has
+# somewhere to write; the contents never are. Cost logs are harmless, but
+# captured server stdout/stderr is exactly the kind of file that ends up with a
+# key or a customer's text in it by accident - so the whole directory is ignored
+# rather than only the formats I happen to have created so far.
+logs/*
+!logs/.gitkeep
 
 # Editors / OS
 .vscode/
