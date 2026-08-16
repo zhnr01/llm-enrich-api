@@ -1,0 +1,19 @@
+# Secrets — the real key lives here and must never be committed.
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+
+# Runtime logs (structure is committed via .gitkeep, contents are not)
+logs/*.jsonl
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
