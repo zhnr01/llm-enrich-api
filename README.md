@@ -27,7 +27,7 @@ it twice, a cost log, and a switch to turn the whole thing off without a deploy.
 ## Run it in three minutes
 
 ```bash
-git clone <this-repo> && cd assignment6
+git clone https://github.com/zhnr01/llm-enrich-api.git && cd llm-enrich-api
 python -m venv .venv && .venv\Scripts\activate      # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
 
