@@ -409,6 +409,19 @@ asserted to make **exactly one call**, timeouts and `5xx` and `429` to make thre
 served — a suite that genuinely slept through its own backoff is a suite people skip — so
 the intended waits are asserted while the whole file still runs in under three seconds.
 
+### Verified from a fresh clone, not from my working copy
+
+The Stage 5 checkpoint is "a stranger can clone this and get a valid response," so I
+actually cloned it into a temp directory and ran it there:
+
+- 30 files arrive. **`.env` is not among them**; `.env.example` is.
+- `python -m pytest tests/ -q` → **65 passed**, with no key and no network.
+- `LLM_STUB=1` with the key and base URL blanked → `HTTP 200`, schema-valid, `source: stub`.
+- `logs/` does not exist in a clone and is created on first write. I found that by testing
+  rather than assuming — a missing directory is the classic way a first run dies on someone
+  else's machine while working fine on mine.
+
+
 
 ---
 
